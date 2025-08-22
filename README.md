@@ -1,8 +1,16 @@
-# API de Estoque - Node.js + Express + SQLite
+# PROJETO DE EXTENSÃO EM SISTEMA INTELIGENTE
 
 API RESTful para gerenciamento de produtos e vendas com controle automático de estoque.
 
-## 🚀 Funcionalidades
+Este README explica detalhadamente como configurar, rodar e consumir a API, especialmente para desenvolvedores de front-end que não estão familiarizados com Node.js ou APIs REST.
+
+## Pré-requisitos
+Antes de começar, é necessário ter instalado:
+
+-Node.js (versão 14 ou superior)
+-npm (gerenciador de pacotes do Node.js)
+-Um editor de código, por exemplo VS Code
+-Para testes manuais: Postman, Insomnia ou Thunder Client (opcional)
 
 - **CRUD completo de produtos** (Create, Read, Update, Delete)
 - **Registro e listagem de vendas** com atualização automática do estoque
@@ -10,13 +18,13 @@ API RESTful para gerenciamento de produtos e vendas com controle automático de 
 - **Tratamento padronizado de erros**
 - **Relatórios de vendas** por produto e período
 
-## 📁 Estrutura do Projeto
+## Estrutura do Projeto
 
 ```
 projeto_uninove/
 ├── models/
-│   ├── Produto.js      # Modelo com consultas SQL encapsuladas
-│   └── Venda.js        # Modelo de vendas com validações
+│   ├── Produto.js      # Consultas SQL e lógica do produto
+│   └── Venda.js        # Consultas SQL e lógica de vendas
 ├── routes/
 │   ├── produtos.js     # Rotas de produtos
 │   └── vendas.js       # Rotas de vendas
@@ -25,9 +33,19 @@ projeto_uninove/
 └── estoque.db          # Banco de dados SQLite
 ```
 
-## 🛠️ Instalação
+##  Instalação
 
 1. Clone o repositório
+   
+  Abra o terminal ou prompt de comando
+
+  Escolha a pasta onde quer salvar o projeto
+
+  Execute o comando:
+```bash
+git clone https://github.com/AkaGabws/PROJETO-DE-EXTENSAO-EM-SISTEMAS-INTELIGENTES.git
+```
+
 2. Instale as dependências:
 ```bash
 npm install
@@ -40,33 +58,22 @@ npm start
 
 O servidor estará disponível em `http://localhost:3000`
 
-## 📚 Documentação da API
+O que isso significa:
 
-### Respostas Padronizadas
+Todos os endpoints da API estarão disponíveis nessa URL
 
-**Sucesso:**
-```json
-{
-  "status": "sucesso",
-  "dados": { ... }
-}
+O front-end vai se conectar a essa URL para buscar ou enviar dados
+
+# Como consumir a API (Front-end)
+
+1. Endpoints de Produtos
+
+  Listar todos os produtos
+```bash
+GET http://localhost:3000/api/produtos
 ```
-
-**Erro:**
-```json
-{
-  "status": "erro",
-  "mensagem": "Descrição do erro"
-}
-```
-
-### Endpoints de Produtos
-
-#### GET /api/produtos
-Lista todos os produtos.
-
-**Resposta:**
-```json
+  Exemplo de resposta:
+```bash
 {
   "status": "sucesso",
   "dados": [
@@ -80,174 +87,100 @@ Lista todos os produtos.
     }
   ]
 }
+
 ```
-
-#### GET /api/produtos/:id
-Busca um produto específico por ID.
-
-#### POST /api/produtos
-Cria um novo produto.
-
-**Body:**
-```json
-{
-  "codigo": "PROD001",
-  "nome": "Notebook Dell",
-  "descricao": "Notebook Dell Inspiron 15",
-  "preco": 3500.00,
-  "estoque": 10
-}
-```
-
-**Validações:**
-- Nome é obrigatório
-- Preço deve ser maior que zero
-- Estoque não pode ser negativo
-- Código deve ser único (se fornecido)
-
-#### PUT /api/produtos/:id
-Atualiza um produto existente.
-
-#### DELETE /api/produtos/:id
-Remove um produto.
-
-### Endpoints de Vendas
-
-#### GET /api/vendas
-Lista todas as vendas com dados do produto.
-
-**Resposta:**
-```json
-{
-  "status": "sucesso",
-  "dados": [
-    {
-      "id": 1,
-      "produto_id": 1,
-      "produto": "Notebook Dell",
-      "preco": 3500.00,
-      "quantidade": 2,
-      "valor_total": 7000.00,
-      "data": "2024-01-15 10:30:00"
-    }
-  ]
-}
-```
-
-#### POST /api/vendas
-Registra uma nova venda.
-
-**Body:**
-```json
-{
-  "produto_id": 1,
-  "quantidade": 2
-}
-```
-
-**Validações:**
-- Produto deve existir
-- Quantidade deve ser maior que zero
-- Estoque deve ser suficiente
-
-#### GET /api/vendas/relatorio/produtos
-Gera relatório de vendas por produto.
-
-**Resposta:**
-```json
-{
-  "status": "sucesso",
-  "dados": [
-    {
-      "id": 1,
-      "nome": "Notebook Dell",
-      "preco": 3500.00,
-      "total_vendas": 5,
-      "quantidade_vendida": 10,
-      "valor_total_vendido": 35000.00
-    }
-  ]
-}
-```
-
-#### GET /api/vendas/periodo
-Busca vendas por período específico usando query parameters.
-
-**Exemplo:** `/api/vendas/periodo?dataInicio=2024-01-01&dataFim=2024-01-31`
-
-## 🔧 Validações Implementadas
-
-### Produtos
-- ✅ Nome obrigatório
-- ✅ Preço maior que zero
-- ✅ Estoque não negativo
-- ✅ Código único (se fornecido)
-
-### Vendas
-- ✅ Produto deve existir
-- ✅ Quantidade maior que zero
-- ✅ Estoque suficiente disponível
-- ✅ Atualização automática do estoque
-
-## 🚨 Tratamento de Erros
-
-A API retorna códigos de status HTTP apropriados:
-
-- `200` - Sucesso
-- `201` - Criado com sucesso
-- `400` - Dados inválidos
-- `404` - Recurso não encontrado
-- `500` - Erro interno do servidor
-
-## 📊 Banco de Dados
-
-O sistema usa SQLite com duas tabelas principais:
-
-### Tabela `produtos`
-- `id` (INTEGER PRIMARY KEY)
-- `codigo` (TEXT UNIQUE)
-- `nome` (TEXT NOT NULL)
-- `descricao` (TEXT)
-- `preco` (REAL NOT NULL)
-- `estoque` (INTEGER DEFAULT 0)
-
-### Tabela `vendas`
-- `id` (INTEGER PRIMARY KEY)
-- `produto_id` (INTEGER NOT NULL, FOREIGN KEY)
-- `quantidade` (INTEGER NOT NULL)
-- `data` (TEXT DEFAULT CURRENT_TIMESTAMP)
-
-## 🔄 Melhorias Implementadas
-
-1. **Organização do código** em pastas separadas
-2. **Validações robustas** de dados
-3. **Tratamento padronizado** de erros
-4. **Consultas SQL encapsuladas** em modelos
-5. **Relatórios avançados** de vendas
-6. **Middleware de tratamento** de erros
-7. **Documentação completa** da API
-
-## 🧪 Testando a API
-
-Você pode testar a API usando ferramentas como:
-- Postman
-- Insomnia
-- curl
-- Thunder Client (VS Code)
-
-### Exemplo com curl:
-
+  Buscar produtos por ID
 ```bash
-# Listar produtos
-curl http://localhost:3000/api/produtos
-
-# Criar produto
-curl -X POST http://localhost:3000/api/produtos \
-  -H "Content-Type: application/json" \
-  -d '{"nome":"Teste","preco":100,"estoque":10}'
-
-# Registrar venda
-curl -X POST http://localhost:3000/api/vendas \
-  -H "Content-Type: application/json" \
-  -d '{"produto_id":1,"quantidade":2}'
+GET http://localhost:3000/api/produtos/1
 ```
+  Criar um novo produto
+```bash
+POST http://localhost:3000/api/produtos
+Content-Type: application/json
+
+{
+  "codigo": "PROD002",
+  "nome": "Mouse Gamer",
+  "descricao": "Mouse com DPI ajustável",
+  "preco": 150.00,
+  "estoque": 20
+}
+```
+  Atualizar produto existente
+```bash
+PUT http://localhost:3000/api/produtos/1
+Content-Type: application/json
+
+{
+  "nome": "Notebook Dell Atualizado",
+  "preco": 3600.00,
+  "estoque": 8
+}
+```
+  Deletar produto
+```bash
+DELETE http://localhost:3000/api/produtos/1
+```
+----
+2. Endepoints de vendas
+   Listar todas as vendas
+```bash
+DELETE http://localhost:3000/api/vendas
+```
+  Resgistar nova venda
+```bashPOST http://localhost:3000/api/vendas
+Content-Type: application/json
+
+{
+  "produto_id": 2,
+  "quantidade": 3
+}
+```
+  Relatorio de vendas por produtos
+```bash
+GET http://localhost:3000/api/vendas/relatorio/produtos
+```
+  Vendas Por período
+```bash
+GET http://localhost:3000/api/vendas/periodo?dataInicio=2024-01-01&dataFim=2024-01-31
+```
+# Como lidar Com respostas e erros
+Todas as respostar seguem o mesmo padrão: 
+  - Sucesso
+```Json
+{
+  "status": "sucesso",
+  "dados": { ... }
+}
+```
+  - Erro
+```Json
+{
+  "status": "erro",
+  "mensagem": "Descrição do erro"
+}
+```
+## Exemplo de erro comum
+- Tentar vender mais unidades que o estoque disponivel:
+```Json
+{
+  "status": "erro",
+  "mensagem": "Estoque insuficiente para o produto"
+}
+```
+O front-end deve verificar sempre o campo status e tratar mensagens de erro apropriadamente.
+
+# Testando a API
+
+Para front-end, você pode testar usando:
+
+- Postman: criar requisições para cada endpoint e ver respostas
+
+- Thunder Client: extensão do VS Code para testar rapidamente
+
+- curl: exemplo no terminal
+
+# Resgistro de desenvolvimento (DEVLOG)
+Para acompanhar quem fez o quê, veja o arquivo DEVLOG.md. Ele contém todas as contribuições detalhadas por pessoa e módulo, incluindo endpoints implementados, validações e testes, tambem sera o principal documento para usar de base para fazer o ATA.
+
+
